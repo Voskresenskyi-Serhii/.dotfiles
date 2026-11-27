@@ -37,7 +37,7 @@ find_lock_script() {
 }
 
 # Menu entries
-chancel=" Cancel"
+cancel=" Cancel"
 lock="  Lock"
 logout="  Logout"
 reboot="  Reboot"
@@ -48,9 +48,9 @@ hibernate="  Hibernate"
 
 # Add lock only if script is found
 if lockcmd="$(find_lock_script)"; then
-    options="$chancel\n$lock\n$logout\n$reboot\n$shutdown\n$suspend\n$hibernate"
+    options="$cancel\n$lock\n$logout\n$reboot\n$shutdown\n$suspend\n$hibernate"
 else
-    options="$chancel\n$logout\n$reboot\n$shutdown\n$suspend\n$hibernate"
+    options="$cancel\n$logout\n$reboot\n$shutdown\n$suspend\n$hibernate"
 fi
 
 chosen="$(echo -e "$options" | rofi -dmenu -i -p "Power Menu" \

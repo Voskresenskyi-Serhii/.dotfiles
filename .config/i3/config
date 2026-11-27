@@ -538,15 +538,15 @@ client.urgent               $red         $red         $white      $yellow       
 # bar settings (input comes from i3blocks) #
 ############################################
 bar {
-    font pango: JetBrains Mono 9
-    font pango: Font Awesome Regular 9
+    font pango:JetBrainsMono Nerd Font Propo 9
     status_command i3blocks -c ~/.config/i3/i3blocks.conf
     position top
     tray_padding 2
     strip_workspace_numbers yes
+    separator_symbol ": :"
 
     colors {
-        separator          $cyan
+        separator          #3d424a
         background         $background
         statusline         $foreground
         

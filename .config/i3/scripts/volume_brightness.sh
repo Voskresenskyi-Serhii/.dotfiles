@@ -93,3 +93,9 @@ case $1 in
         show_brightness_notif
         ;;
 esac
+
+# refresh i3blocks: signal=1 [volume], signal=2 [brightness]
+case $1 in
+    volume_*)     pkill -RTMIN+1 i3blocks ;;
+    brightness_*) pkill -RTMIN+2 i3blocks ;;
+esac

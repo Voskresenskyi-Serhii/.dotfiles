@@ -18,7 +18,8 @@ if ! command -v notify-send >/dev/null 2>&1; then
   notify_send_missing=true
 fi
 
-current_profile="$(powerprofilesctl get 2>/dev/null)"
+profiles="$(powerprofilesctl list 2>/dev/null)"  # one python call instead of four
+current_profile="$(sed -n "s/^\* \(.*\):$/\1/p" <<<"$profiles")"
 ROFI_ARGS=(-dmenu -i -theme "$ROFI_THEME" -p "Change Profile" -mesg "<b>Current used:</b> $current_profile" -markup-rows)
 
 # Menu entries
@@ -29,13 +30,13 @@ powersave="  Power Saver"
 # sets chancel to be on top
 options="$cancel"
 
-if powerprofilesctl list | grep -q "performance"; then
+if grep -q "performance" <<<"$profiles"; then
   options="$options\n$perf"
 fi
-if powerprofilesctl list | grep -q "balanced"; then
+if grep -q "balanced" <<<"$profiles"; then
   options="$options\n$balanced"
 fi
-if powerprofilesctl list | grep -q "power-saver"; then
+if grep -q "power-saver" <<<"$profiles"; then
   options="$options\n$powersave"
 fi
 
@@ -57,6 +58,8 @@ case $chosen in
         exit 0
         ;;
 esac
+
+pkill -RTMIN+3 i3blocks  # refresh [ppd-status]
 
 # Send notification if available
 if [[ "$chosen" != "$cancel" && -z "${notify_send_missing}" ]]; then

@@ -20,14 +20,9 @@ awk -v type=$TYPE '
 /^MemTotal:/ {
 	mem_total=$2
 }
-/^MemFree:/ {
+# MemAvailable: kernel estimate of reclaimable memory (Free+Buffers+Cached counted shmem/tmpfs as free)
+/^MemAvailable:/ {
 	mem_free=$2
-}
-/^Buffers:/ {
-	mem_free+=$2
-}
-/^Cached:/ {
-	mem_free+=$2
 }
 /^SwapTotal:/ {
 	swap_total=$2

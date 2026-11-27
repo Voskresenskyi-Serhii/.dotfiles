@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# i3blocks USB device toggle: usb-toggle <vid:pid> <label>. Click = on/off.
+# USB deauthorize = real power-off (lets the package reach deeper C-states).
+# Needs /etc/udev/rules.d/99-usb-toggle.rules (writable `authorized`, default OFF on add).
+
+f=
+for d in /sys/bus/usb/devices/*; do
+    [ "$(cat $d/idVendor 2>/dev/null):$(cat $d/idProduct 2>/dev/null)" = "$1" ] && { f=$d/authorized; break; }
+done
+# not found -> do nothing (otherwise a click would toggle whatever device the loop ended on)
+[ -n "$f" ] || { echo "<span color='#666666'>$2 n/a</span>"; exit 0; }
+
+[ -n "$BLOCK_BUTTON" ] && echo $(( 1 - $(cat $f) )) > $f
+
+[ "$(cat $f)" = 1 ] && echo "$2 on" || echo "<span color='#666666'>$2 off</span>"

@@ -3,28 +3,20 @@
 
 STEP=${1:-5%}
 
-# Default sink
-SINK=$(pactl info | awk '/Default Sink/ {print $3}')
-[[ -z "$SINK" ]] && { echo "No audio"; exit 0; }
+SINK=@DEFAULT_SINK@
 
-# Handle scroll/middle-click
+# Handle clicks/scroll
 case "$BLOCK_BUTTON" in
+    1) i3-msg -q exec pavucontrol ;;            # left click = mixer
     3) pactl set-sink-mute "$SINK" toggle ;;   # right click = mute/unmute
     4) pactl set-sink-volume "$SINK" +$STEP ;; # scroll up
     5) pactl set-sink-volume "$SINK" -$STEP ;; # scroll down
 esac
 
-# Get current volume (front-left channel)
-VOL=$(pactl list sinks | awk -v s="$SINK" '
-    $0 ~ "Name: " s {found=1}
-    found && /Volume:/ {gsub("%","",$5); print $5; exit}
-')
-
-# Get mute state
-MUTED=$(pactl list sinks | awk -v s="$SINK" '
-    $0 ~ "Name: " s {found=1}
-    found && /Mute:/ {print $2; exit}
-')
+# Current volume (front-left channel) and mute state
+VOL=$(pactl get-sink-volume "$SINK" 2>/dev/null | grep -Po '[0-9]+(?=%)' | head -1)
+[[ -z "$VOL" ]] && { echo "No audio"; exit 0; }
+MUTED=$(pactl get-sink-mute "$SINK" | awk '{print $2}')
 
 # Choose symbol
 AUDIO_HIGH=''

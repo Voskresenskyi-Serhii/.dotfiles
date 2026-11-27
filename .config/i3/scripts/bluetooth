@@ -1,37 +1,44 @@
 #!/bin/bash
-# ponytail: shows first connected BT device + battery. Multi-device? loop `bluetoothctl devices Connected`.
+# i3blocks bluetooth: adapter power (USB deauthorize, see usb-toggle) + first connected device & battery.
+# Click: left = adapter off -> on, on -> blueman; middle = adapter on/off; right = disconnect device.
+# ponytail: first connected device only. Multi-device? loop `bluetoothctl devices Connected`.
 
-mac=$(bluetoothctl devices Connected 2>/dev/null | head -1 | awk '{print $2}')
+USB_ID=8087:0026
+bt=$''   # nf-fa-bluetooth_b (glyphs as \u escapes: literal icon chars get mangled by editors)
 
+for d in /sys/bus/usb/devices/*; do
+    [ "$(cat $d/idVendor 2>/dev/null):$(cat $d/idProduct 2>/dev/null)" = "$USB_ID" ] && { usb=$d/authorized; break; }
+done
+[ -n "$usb" ] || { echo "<span color='#666666'>$bt n/a</span>"; exit 0; }
+
+# never let a stuck bluetoothd freeze the block
+bluetoothctl() { timeout 2 /usr/bin/bluetoothctl "$@"; }
+connected() { bluetoothctl devices Connected 2>/dev/null | awk 'NR==1{print $2}'; }
+
+on=$(<"$usb")
 case "$BLOCK_BUTTON" in
-    1) setsid blueman-manager >/dev/null 2>&1 & ;;
-    2) bluetoothctl show | grep -q "Powered: yes" \
-         && bluetoothctl power off >/dev/null 2>&1 \
-         || bluetoothctl power on  >/dev/null 2>&1 ;;
-    3) [ -n "$mac" ] && bluetoothctl disconnect "$mac" >/dev/null 2>&1 ;;
+    1) if [ "$on" = 1 ]; then setsid blueman-manager >/dev/null 2>&1 & else echo 1 > "$usb"; on=1; fi ;;
+    2) on=$(( 1 - on )); echo $on > "$usb" ;;
+    3) mac=$(connected); [ -n "$mac" ] && bluetoothctl disconnect "$mac" >/dev/null 2>&1 ;;
 esac
 
-# ponytail: re-read after a click so the block doesn't show stale state for one tick
-[ -n "$BLOCK_BUTTON" ] && mac=$(bluetoothctl devices Connected 2>/dev/null | head -1 | awk '{print $2}')
+[ "$on" = 1 ] || { echo "<span color='#666666'>$bt off</span>"; exit 0; }
 
-if [ -z "$mac" ]; then
-    echo ""              # nothing connected -> empty block
-    exit 0
-fi
+# adapter just powered on: hci0 shows up a moment later, until then bluetoothctl would hang
+mac=; [ -e /sys/class/bluetooth/hci0 ] && mac=$(connected)
+[ -n "$mac" ] || { echo "$bt on"; exit 0; }
 
-name=$(bluetoothctl info "$mac" 2>/dev/null | grep -m1 'Name:' | cut -d' ' -f2-)
-batt=$(bluetoothctl info "$mac" 2>/dev/null | grep -m1 'Battery Percentage:' | grep -oP '\(\K[0-9]+')
-
-# ponytail: glyphs as \u escapes — literal icon chars get mangled by editors/copy-paste
-bt=$'\uf294'   # nf-fa-bluetooth_b
+info=$(bluetoothctl info "$mac" 2>/dev/null)
+name=$(grep -m1 'Name:' <<<"$info" | cut -d' ' -f2-)
+batt=$(grep -m1 'Battery Percentage:' <<<"$info" | grep -oP '\(\K[0-9]+')
 
 if [ -n "$batt" ]; then
-    # battery icon by level: empty → full
-    if   [ "$batt" -le 10 ]; then icon=$'\uf244'; color="#ff5555"
-    elif [ "$batt" -le 30 ]; then icon=$'\uf243'; color="#ffb86c"
-    elif [ "$batt" -le 60 ]; then icon=$'\uf242'; color="#b4c0c8"
-    elif [ "$batt" -le 85 ]; then icon=$'\uf241'; color="#b4c0c8"
-    else                          icon=$'\uf240'; color="#b4c0c8"
+    # battery icon by level: empty -> full
+    if   [ "$batt" -le 10 ]; then icon=$''; color="#ff5555"
+    elif [ "$batt" -le 30 ]; then icon=$''; color="#ffb86c"
+    elif [ "$batt" -le 60 ]; then icon=$''; color="#b4c0c8"
+    elif [ "$batt" -le 85 ]; then icon=$''; color="#b4c0c8"
+    else                          icon=$''; color="#b4c0c8"
     fi
     echo "<span color='$color'>$bt $name $icon $batt%</span>"
 else

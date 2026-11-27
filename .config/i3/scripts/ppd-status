@@ -1,25 +1,17 @@
 #!/usr/bin/env bash
+# i3blocks power profile (power-profiles-daemon). Click = rofi menu (power-profiles).
+# Read over D-Bus directly: busctl ~10ms vs powerprofilesctl (python) ~250ms.
 
+[ "$BLOCK_BUTTON" = 1 ] && ~/.config/i3/scripts/power-profiles >/dev/null
 
-# power-profiles-daemon implementation:
-# needs package power-profiles-daemon installed and the service running see here:
-# https://wiki.archlinux.org/title/CPU_frequency_scaling#power-profiles-daemon
-# used in i3-blocks: ~/.config/i3/i3blocks.conf together with: ~/.config/i3/scripts/power-profiles
+p=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
+        net.hadess.PowerProfiles ActiveProfile 2>/dev/null | cut -d'"' -f2)
 
+case "$p" in
+    performance) name="Performance" ;;
+    balanced)    name="Balanced" ;;
+    power-saver) name="Power saver" ;;
+    *)           name="${p:-ppd n/a}" ;;
+esac
 
-# assign tags or translations to each profile
-declare -A tags
-tags=(
-  [performance]="Performance"
-  [balanced]="Balanced"
-  [power-saver]="Power saver"
-)
-
-# Get current profile 
-current_profile=$(/usr/bin/powerprofilesctl get)
-
-# Get tag from the array
-profile_tag=${tags[$current_profile]}
-
-# Show tag on i3block
-echo "${profile_tag:-$current_profile}"
+echo "<span color='#407437'>"$''"</span> $name"
