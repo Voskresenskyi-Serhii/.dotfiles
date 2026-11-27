@@ -38,7 +38,6 @@ CONFIG_LINKS=(
   dconf
   dunst
   EOS-greeter.conf
-  example.picom.conf
   go
   gtk-3.0
   gtk-4.0
