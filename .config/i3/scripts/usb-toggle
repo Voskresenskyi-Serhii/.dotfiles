@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # i3blocks USB device toggle: usb-toggle <vid:pid> <label>. Click = on/off.
 # USB deauthorize = real power-off (lets the package reach deeper C-states).
-# Needs /etc/udev/rules.d/99-usb-toggle.rules (writable `authorized`, default OFF on add).
+# Needs /etc/udev/rules.d/99-usb-toggle.rules (writable `authorized`, default OFF on add);
+# source in ~/.dotfiles/etc/udev/rules.d, copied to /etc by install.sh.
 
 f=
 for d in /sys/bus/usb/devices/*; do

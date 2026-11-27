@@ -91,6 +91,19 @@ echo "==> Linking home dotfiles"
 symlink "$DOTFILES/.zshrc" "$HOME/.zshrc"
 
 echo ""
+echo "==> Installing system files (etc/ → /etc, copied: udev reads rules before /home is mounted)"
+for src in $(cd "$DOTFILES" && find etc -type f); do
+  dst="/$src"
+  if cmp -s "$DOTFILES/$src" "$dst"; then
+    ok "Up to date: $dst"
+  else
+    sudo install -Dm644 "$DOTFILES/$src" "$dst"
+    info "Installed: $dst"
+  fi
+done
+sudo udevadm control --reload
+
+echo ""
 echo "Done! Open a new shell or run: source ~/.zshrc"
 echo ""
 echo "Note: VS Code extensions must be installed separately."

@@ -1,0 +1,3 @@
+# Touchscreen (04f3:2c7d) and Bluetooth (8087:0026): OFF by default, wheel can toggle via i3blocks usb-toggle
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04f3", ATTR{idProduct}=="2c7d", RUN+="/bin/sh -c 'chgrp wheel /sys%p/authorized; chmod g+w /sys%p/authorized; echo 0 > /sys%p/authorized'"
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="8087", ATTR{idProduct}=="0026", RUN+="/bin/sh -c 'chgrp wheel /sys%p/authorized; chmod g+w /sys%p/authorized; echo 0 > /sys%p/authorized'"
