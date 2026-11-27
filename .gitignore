@@ -91,3 +91,6 @@ go/**
 .config/autostart/Time Doctor.desktop
 .config/pulse/cookie
 
+
+# VS Code MCP config holds API keys: local only
+.config/Code/User/mcp.json

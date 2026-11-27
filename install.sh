@@ -81,7 +81,6 @@ mkdir -p "$CODE_USER"
 CODE_USER_LINKS=(
   settings.json
   keybindings.json
-  mcp.json
   tasks.json
   chatLanguageModels.json
   mcp
