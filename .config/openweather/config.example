@@ -1,0 +1,6 @@
+# Copy to ./config (git-ignored) and fill in. Key: https://openweathermap.org/api
+OPENWEATHER_API_KEY=""
+# City ID from https://openweathermap.org/find (710719 = Chernivtsi)
+OPENWEATHER_CITY_ID="710719"
+# metric | imperial | standard
+OPENWEATHER_UNITS="metric"

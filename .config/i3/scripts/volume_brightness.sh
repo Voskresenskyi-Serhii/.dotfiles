@@ -4,7 +4,6 @@
 # changed to use brightnessctl [xbacklight is non functional on modern hardware]
 # by joekamprad [Aug 2025]
 
-bar_color="#7f7fff"
 volume_step=1
 brightness_step=5
 max_volume=100
@@ -18,12 +17,6 @@ function get_volume {
 # Uses regex to get mute status from pactl
 function get_mute {
     pactl get-sink-mute @DEFAULT_SINK@ | grep -Po '(?<=Mute: )(yes|no)'
-}
-
-# Uses brightnessctl instead of xbacklight
-function get_brightness {
-    brightnessctl g | awk '{print int($1)}'
-    # You could also use: brightnessctl info | grep -Po '(?<=Current brightness: )[0-9]+'
 }
 
 # Calculates brightness percentage

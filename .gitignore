@@ -85,6 +85,7 @@ google-chrome/
 go/
 go/**
 .config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml
+.config/xfce4/xfce4-screenshooter
 .config/dconf/user
 .config/Thunar/accels.scm
 .config/autostart/Time Doctor.desktop

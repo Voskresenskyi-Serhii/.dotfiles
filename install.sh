@@ -16,8 +16,12 @@ symlink() {
   local src="$1" dst="$2"
   if [ -L "$dst" ]; then
     ok "Already linked: $dst"
+  elif [ -e "$dst" ] && diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    # same content (an app rewrote the link into a plain file): safe to relink
+    rm -rf "$dst" && ln -s "$src" "$dst"
+    info "Relinked identical copy: $dst → $src"
   elif [ -e "$dst" ]; then
-    warn "Conflict (not a symlink): $dst — skipping. Remove it manually to link."
+    warn "Conflict (differs from repo): $dst — skipping. Merge it into the repo, then remove it to link."
   else
     ln -s "$src" "$dst"
     info "Linked: $dst → $src"
@@ -60,6 +64,9 @@ CONFIG_LINKS=(
 for entry in "${CONFIG_LINKS[@]}"; do
   symlink "$CONFIG/$entry" "$HOME/.config/$entry"
 done
+
+[ -f "$CONFIG/openweather/config" ] || \
+  warn "No openweather config: cp $CONFIG/openweather/config.example $CONFIG/openweather/config and add the API key"
 
 echo ""
 echo "==> Setting up VS Code user settings (individual file symlinks)"
