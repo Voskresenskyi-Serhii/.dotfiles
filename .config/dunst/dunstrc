@@ -36,20 +36,20 @@
     icon_corner_radius = 0
     icon_corners = all
     indicate_hidden = yes
-    transparency = 16
+    transparency = 0
     separator_height = 2
     padding = 8
     horizontal_padding = 8
     text_icon_padding = 0
     frame_width = 1
-    frame_color = "#7f3fbf"
+    frame_color = "#3d424a"
     gap_size = 0
-    separator_color = auto
+    separator_color = frame
     sort = yes
     idle_threshold = 0
 
     ### Text ###
-    font = Noto Sans Regular 9
+    font = JetBrains Mono 10
     line_height = 0
     markup = full
     format = "<b>%s</b>\n%b"
@@ -95,21 +95,24 @@
 
 
 [urgency_low]
-    background = "#28143c"
-    foreground = "#ffffff"
+    background = "#1a1d21"
+    foreground = "#f0efeb"
+    highlight = "#b4c0c8"
     timeout = 5
     icon = /usr/share/icons/Qogir/16/status/package-installed-outdated.svg
 
 [urgency_normal]
-    background = "#28143c"
-    foreground = "#ffffff"
+    background = "#1a1d21"
+    foreground = "#f0efeb"
+    highlight = "#b4c0c8"
     timeout = 5
     override_pause_level = 30
     icon = /usr/share/icons/Qogir/16/emblems/emblem-question.svg
 
 [urgency_critical]
-    background = "#28143c"
-    foreground = "#ffffff"
-    frame_color = "#ff7f7f"
+    background = "#1a1d21"
+    foreground = "#f0efeb"
+    highlight = "#b4c0c8"
+    frame_color = "#cdacac"
     timeout = 120
     icon = /usr/share/icons/Qogir/16/actions/dialog-warning.svg
