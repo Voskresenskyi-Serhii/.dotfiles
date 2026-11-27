@@ -21,6 +21,8 @@ case "$BLOCK_BUTTON" in
     2) on=$(( 1 - on )); echo $on > "$usb" ;;
     3) mac=$(connected); [ -n "$mac" ] && bluetoothctl disconnect "$mac" >/dev/null 2>&1 ;;
 esac
+# systemd-rfkill may restore a soft block when hci0 reappears (~1s after authorize); user is in group rfkill
+[ -n "$BLOCK_BUTTON" ] && [ "$on" = 1 ] && { rfkill unblock bluetooth; (sleep 1.5; rfkill unblock bluetooth) & } 2>/dev/null
 
 [ "$on" = 1 ] || { echo "<span color='#666666'>$bt off</span>"; exit 0; }
 
