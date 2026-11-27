@@ -16,6 +16,8 @@ bluetoothctl() { timeout 2 /usr/bin/bluetoothctl "$@"; }
 connected() { bluetoothctl devices Connected 2>/dev/null | awk 'NR==1{print $2}'; }
 
 on=$(<"$usb")
+# blueman's switch turns the adapter off via rfkill soft block, not USB: count that as off too
+[ "$(cat /sys/class/bluetooth/hci0/rfkill*/soft 2>/dev/null)" = 1 ] && on=0
 case "$BLOCK_BUTTON" in
     1) if [ "$on" = 1 ]; then setsid blueman-manager >/dev/null 2>&1 & else echo 1 > "$usb"; on=1; fi ;;
     2) on=$(( 1 - on )); echo $on > "$usb" ;;
